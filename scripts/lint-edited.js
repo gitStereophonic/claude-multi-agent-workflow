@@ -43,6 +43,14 @@ function main() {
     timeout: 25000,
   });
 
+  // A timeout, a signal or a failed start leaves no exit status
+  if (result.error || result.status === null) {
+    const reason = result.error ? result.error.message : `stopped by ${result.signal}`;
+    process.stderr.write(`ESLint did not finish, ${file} was not linted: ${reason}\n`);
+    process.exitCode = 1;
+    return;
+  }
+
   // ESLint exits with 1 for lint errors and 2 for a broken config or a crash
   if (result.status === 1 || result.status === 2) {
     process.stderr.write(result.stdout + result.stderr);
